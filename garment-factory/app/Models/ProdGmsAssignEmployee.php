@@ -6,9 +6,16 @@ use Illuminate\Database\Eloquent\Model;
 
 class ProdGmsAssignEmployee extends Model
 {
-    protected $table = 'PROD_GMS_ASSIGN_EMPLOYEE'; // exact table name
-    protected $primaryKey = 'PK'; // primary key column
-    public $timestamps = false; // table has its own CreatedAt, don't auto-manage
+    // Try this first (no outer brackets, dot-separated)
+//    protected $table = 'OGDB.OGDB.dbo.PROD_GMS_ASSIGN_EMPLOYEE';
+
+    // Alternative versions to test (change one at a time):
+     protected $table = 'OGDBKH.OGDB.dbo.PROD_GMS_ASSIGN_EMPLOYEE';
+    // protected $table = 'OGDB..dbo.PROD_GMS_ASSIGN_EMPLOYEE';     // 3-part name
+    // protected $table = '[OGDB].[OGDB].[dbo].[PROD_GMS_ASSIGN_EMPLOYEE]';
+
+    protected $primaryKey = 'PK';
+    public $timestamps = false;
 
     protected $fillable = [
         'Barcode',
