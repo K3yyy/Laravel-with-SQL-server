@@ -181,7 +181,7 @@
                             <td>{{ $record->PO_Name }}</td>
                             <td>{{ $record->StyleNo }}</td>
                             <td>{{ $record->BD_Size }}</td>
-                            <td>{{ $record->Lay_Num }}</td>
+                            <td>{{ $record->BD_Num }}</td>
                             <td>{{ $record->P_Number }}</td>
                             <td>{{ $record->BarcodeOrigin }}</td>
                             <td>{{ $record->Barcode }}</td>

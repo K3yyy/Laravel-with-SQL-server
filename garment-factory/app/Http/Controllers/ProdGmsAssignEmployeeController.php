@@ -7,6 +7,7 @@ use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use Illuminate\Support\Facades\DB; // <--- add this line
 
 class ProdGmsAssignEmployeeController extends Controller
 {
@@ -22,22 +23,22 @@ class ProdGmsAssignEmployeeController extends Controller
             ->toArray();
 
         $query = ProdGmsAssignEmployee::query()
-            ->when($request->filled('bd_num'), fn($q) => 
+            ->when($request->filled('bd_num'), fn($q) =>
                 $q->where('BD_Num', $request->bd_num))
-            ->when($request->filled('po_name'), fn($q) => 
+            ->when($request->filled('po_name'), fn($q) =>
                 $q->where('PO_Name', 'like', '%' . trim($request->po_name) . '%'))
-            ->when($request->filled('process'), fn($q) => 
+            ->when($request->filled('process'), fn($q) =>
                 $q->where('P_Number', $request->process))
-            ->when($request->filled('barcode_origin'), fn($q) => 
+            ->when($request->filled('barcode_origin'), fn($q) =>
                 $q->where('BarcodeOrigin', 'like', '%' . trim($request->barcode_origin) . '%'))
-            ->when($request->filled('emp_name'), fn($q) => 
+            ->when($request->filled('emp_name'), fn($q) =>
                 $q->where('EmpName', $request->emp_name))
             // Only apply default filter when emp_name is NOT present at all
-            ->when(!$request->has('emp_name'), fn($q) => 
+            ->when(!$request->has('emp_name'), fn($q) =>
                 $q->where('EmpName', 'DL_Bundling'))
-            ->when($request->filled('from_date'), fn($q) => 
+            ->when($request->filled('from_date'), fn($q) =>
                 $q->where('CreatedAt', '>=', Carbon::parse($request->from_date)->startOfMinute()))
-            ->when($request->filled('to_date'), fn($q) => 
+            ->when($request->filled('to_date'), fn($q) =>
                 $q->where('CreatedAt', '<=', Carbon::parse($request->to_date)->endOfMinute()))
             ->orderBy('CreatedAt', 'desc');
 
@@ -93,13 +94,15 @@ class ProdGmsAssignEmployeeController extends Controller
     /**
      * Remove the specified employee assignment record.
      */
-    public function destroy(string $id): RedirectResponse
+    public function destroy($id)
     {
-        $employee = ProdGmsAssignEmployee::findOrFail($id);
-        $employee->delete();
+        DB::connection('sqlsrv')->delete("
+        DELETE FROM OGDBKH.OGDB.dbo.PROD_GMS_ASSIGN_EMPLOYEE
+        WHERE PK = ?
+    ", [$id]);
 
         return redirect()
             ->route('employees.index')
-            ->with('success', 'Record deleted successfully.');
+            ->with('success', 'Deleted successfully');
     }
 }
