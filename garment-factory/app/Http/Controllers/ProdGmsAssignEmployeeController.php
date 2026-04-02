@@ -25,6 +25,10 @@ class ProdGmsAssignEmployeeController extends Controller
         $query = ProdGmsAssignEmployee::query()
             ->when($request->filled('bd_num'), fn($q) =>
                 $q->where('BD_Num', $request->bd_num))
+
+            ->when($request->filled('styleNo'), fn($q) =>
+            $q->where('StyleNo', $request->styleNo))
+
             ->when($request->filled('po_name'), fn($q) =>
                 $q->where('PO_Name', 'like', '%' . trim($request->po_name) . '%'))
             ->when($request->filled('process'), fn($q) =>
@@ -94,15 +98,38 @@ class ProdGmsAssignEmployeeController extends Controller
     /**
      * Remove the specified employee assignment record.
      */
-    public function destroy($id)
+    public function destroy(Request $request, $id)
     {
-        DB::connection('sqlsrv')->delete("
-        DELETE FROM OGDBKH.OGDB.dbo.PROD_GMS_ASSIGN_EMPLOYEE
-        WHERE PK = ?
-    ", [$id]);
+        try {
+            DB::connection('sqlsrv')->delete("
+            DELETE FROM OGDBKH.OGDB.dbo.PROD_GMS_ASSIGN_EMPLOYEE
+            WHERE PK = ?
+        ", [$id]);
 
-        return redirect()
-            ->route('employees.index')
-            ->with('success', 'Deleted successfully');
+            // Check if request is AJAX (from our JavaScript)
+            if ($request->ajax() || $request->wantsJson()) {
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Record deleted successfully!'
+                ]);
+            }
+
+            // Fallback for normal form submission
+            return redirect()
+                ->route('employees.index')
+                ->with('success', 'Record deleted successfully!');
+
+        } catch (\Exception $e) {
+            if ($request->ajax() || $request->wantsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Failed to delete record.'
+                ], 500);
+            }
+
+            return redirect()
+                ->back()
+                ->with('error', 'Failed to delete record.');
+        }
     }
 }

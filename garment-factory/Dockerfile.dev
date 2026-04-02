@@ -1,0 +1,20 @@
+FROM php:8.2-cli
+
+# System dependencies
+RUN apt-get update && apt-get install -y \
+    git unzip zip curl libpng-dev libonig-dev libxml2-dev unixodbc-dev gnupg2 ca-certificates lsb-release
+
+# PHP extensions
+RUN docker-php-ext-install pdo_mysql mbstring bcmath gd
+
+# Install SQLSRV extensions via PECL (no Microsoft repo)
+RUN pecl install sqlsrv pdo_sqlsrv \
+    && docker-php-ext-enable sqlsrv pdo_sqlsrv
+
+# Composer
+COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
+
+WORKDIR /src/app
+EXPOSE 8000
+
+CMD ["sh"]

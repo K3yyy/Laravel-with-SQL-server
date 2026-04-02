@@ -1,0 +1,17 @@
+version: "3.9"
+
+services:
+  laravel:
+    container_name: laravel-dev
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    ports:
+      - "172.22.228.224:8000:8000"
+    volumes:
+      # Mount the whole Laravel project
+      - ./:/src/app
+      # Keep vendor folder inside container
+      - /src/app/vendor
+    environment:
+      - COMPOSER_ALLOW_SUPERUSER=1

@@ -22,7 +22,7 @@
             </div>
 
             <div class="d-flex  gap-3 flex-wrap">
-                <a  href="{{ url('http://172.22.228.224/sqlConnection/pages/gmsComparison.php') }}"
+                <a  href="{{ url('http://172.22.228.224/sqlConnection/style/testCompare.php') }}"
                     class="btn btn-outline-warning btn-sm d-inline-flex align-items-center justify-content-center text-center">
 
                 ← See all Report Comparison
